@@ -1029,20 +1029,21 @@ function block_onlinesurvey_lti_post_launch_html_curl($parameter, $endpoint, $co
     $timeout = isset($config->survey_timeout) ? $config->survey_timeout : BLOCK_ONLINESURVEY_DEFAULT_TIMEOUT;
     $cookies = [];
 
+    // The evasys cookies are kept server-side in the Moodle session only, see
+    // block_onlinesurvey_store_remote_cookies(). They are never read from the browser.
+    $remotecookies = block_onlinesurvey_get_remote_cookies();
+    $cookiestate = clean_param($state, PARAM_ALPHANUMEXT);
     if ($isLTI13) {
-        if (isset($_COOKIE['lti1p3_' . $state])) {
-            $cookies[] = 'lti1p3_' . $state . '=' . $_COOKIE['lti1p3_' . $state];
-        } else {
-            $cookies[] = 'lti1p3_' . $state . '=' . $state;
-        }
+        $cookies[] = 'lti1p3_' . $cookiestate . '=' .
+            ($remotecookies['lti1p3_' . $cookiestate] ?? block_onlinesurvey_clean_cookie_value($cookiestate));
     }
 
     $cookies[] = 'state=session_cookie';
-    if (isset($_COOKIE['LEGACY_lti1p3_' . $state]) && $isLTI13) {
-        $cookies[] = 'LEGACY_lti1p3_' . $state . '=' . $_COOKIE['LEGACY_lti1p3_' . $state];
+    if ($isLTI13 && isset($remotecookies['LEGACY_lti1p3_' . $cookiestate])) {
+        $cookies[] = 'LEGACY_lti1p3_' . $cookiestate . '=' . $remotecookies['LEGACY_lti1p3_' . $cookiestate];
     }
-    if (isset($_COOKIE['evasys_session_cookie'])) {
-        $cookies[] = 'evasys_session_cookie=' . $_COOKIE['evasys_session_cookie'];
+    if (isset($remotecookies['evasys_session_cookie'])) {
+        $cookies[] = 'evasys_session_cookie=' . $remotecookies['evasys_session_cookie'];
     }
     $cookies = implode('; ', $cookies);
     block_onlinesurvey_remove_outdated_cookies($state);
@@ -1089,20 +1090,10 @@ function block_onlinesurvey_lti_post_launch_html_curl($parameter, $endpoint, $co
             throw new Exception("$msgoutput");
         }
     } else {
-        $rawResponse = $curl->get_raw_response();
-        foreach ($rawResponse as $responseItem) {
-            preg_match('/set-cookie: ([^=]*)=([^;]*)/', $responseItem, $match);
-            if ($match) {
-                $keyName = $match[1];
-                $value = $match[2];
-                $SESSION->$keyName = $value;
-                if (strpos($keyName, 'lti1p3_') == 0) {
-                    $state = substr($keyName, 7);
-                    setcookie('state', $state, time() + 30 * 24 * 3600, '/');
-                    $SESSION->lti_state = $state;
-                }
-                setcookie($keyName, $value, time() + 30 * 24 * 3600, '/');
-            }
+        $newstate = block_onlinesurvey_store_remote_cookies($curl->get_raw_response());
+        if ($newstate !== null) {
+            $state = $newstate;
+            $SESSION->lti_state = $state;
         }
     }
     $ret = preg_replace('/value="state-[^"]*"/', 'value="' . $state . '"', $ret); // JUST TESTING!
@@ -1636,7 +1627,64 @@ function block_onlinesurvey_get_summary($html, $config, $modalzoom = 0, $foruser
     return $lticontentstr;
 }
 
+/**
+ * Strip all characters from a cookie value which are not allowed in a Cookie header (RFC 6265 cookie-octet).
+ *
+ * @param string $value the raw cookie value
+ * @return string the cleaned cookie value
+ */
+function block_onlinesurvey_clean_cookie_value($value) {
+    return preg_replace('/[^\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]/', '', (string)$value);
+}
+
+/**
+ * Returns the evasys cookies which are kept server-side in the Moodle session.
+ *
+ * @return array cookie name => cookie value
+ */
+function block_onlinesurvey_get_remote_cookies() {
+    global $SESSION;
+    if (empty($SESSION->block_onlinesurvey_cookies) || !is_array($SESSION->block_onlinesurvey_cookies)) {
+        return [];
+    }
+    return $SESSION->block_onlinesurvey_cookies;
+}
+
+/**
+ * Stores the cookies which the evasys server sets on a server-side LTI request in the Moodle session.
+ *
+ * Only the cookies which are sent back to evasys on subsequent requests are accepted. They are kept in a
+ * dedicated session namespace and are never written to arbitrary session properties or to the user's browser.
+ *
+ * @param array $headers the raw response header lines of the curl request
+ * @return string|null the LTI state taken from an lti1p3_<state> cookie, if one was set
+ */
+function block_onlinesurvey_store_remote_cookies($headers) {
+    global $SESSION;
+    $cookies = block_onlinesurvey_get_remote_cookies();
+    $state = null;
+    $pattern = '/^set-cookie:\s*((?:LEGACY_)?lti1p3_[A-Za-z0-9_-]+|evasys_session_cookie)=([^;]*)/i';
+    foreach ((array)$headers as $header) {
+        if (!preg_match($pattern, trim($header), $match)) {
+            continue;
+        }
+        $name = $match[1];
+        $cookies[$name] = block_onlinesurvey_clean_cookie_value($match[2]);
+        if (strpos($name, 'lti1p3_') === 0) {
+            $state = substr($name, 7);
+        }
+    }
+    $SESSION->block_onlinesurvey_cookies = $cookies;
+    return $state;
+}
+
+/**
+ * Removes the LTI cookies of outdated LTI states from the browser and from the server-side session store.
+ *
+ * @param string $currentState the current LTI state
+ */
 function block_onlinesurvey_remove_outdated_cookies($currentState) {
+    global $SESSION;
     foreach($_COOKIE as $key => $value) {
         if (strpos($key, 'lti1p3_') !== false && $key !== 'lti1p3_' . $currentState) {
             $_COOKIE[$key] = '';
@@ -1647,4 +1695,21 @@ function block_onlinesurvey_remove_outdated_cookies($currentState) {
             setcookie($key, '', -3600, '/');
         }
     }
+    // Earlier plugin versions mirrored these cookies into the browser on the Moodle domain. They are kept
+    // server-side now, so remove the browser copies.
+    foreach (['evasys_session_cookie', 'state'] as $key) {
+        if (isset($_COOKIE[$key])) {
+            unset($_COOKIE[$key]);
+            setcookie($key, '', -3600, '/');
+        }
+    }
+    // Drop the server-side evasys LTI cookies of outdated states as well.
+    $remotecookies = block_onlinesurvey_get_remote_cookies();
+    foreach (array_keys($remotecookies) as $key) {
+        $current = in_array($key, ['lti1p3_' . $currentState, 'LEGACY_lti1p3_' . $currentState], true);
+        if (!$current && preg_match('/^(LEGACY_)?lti1p3_/', $key)) {
+            unset($remotecookies[$key]);
+        }
+    }
+    $SESSION->block_onlinesurvey_cookies = $remotecookies;
 }
