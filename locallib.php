@@ -1066,8 +1066,8 @@ function block_onlinesurvey_lti_post_launch_html_curl($parameter, $endpoint, $co
     $curloptions['HTTPHEADER'][] = "Priority: u=4";
     $curloptions['HTTPHEADER'][] = "Referer: " . $CFG->wwwroot . "/";
     $curloptions['HTTPHEADER'][] = "Upgrade-Insecure-Requests: 1";
-    $curloptions['CURLOPT_SSL_VERIFYHOST'] = 0;
-    $curloptions['CURLOPT_SSL_VERIFYPEER'] = 0;
+    $curloptions['CURLOPT_SSL_VERIFYHOST'] = 2;
+    $curloptions['CURLOPT_SSL_VERIFYPEER'] = true;
 
     if (isset($fields['resource_link_id']) && (is_null($fields['resource_link_id']) || $fields['resource_link_id'] == "null")) {
         $fields['resource_link_id'] = '';

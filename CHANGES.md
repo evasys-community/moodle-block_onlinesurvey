@@ -4,6 +4,11 @@ moodle-block_onlinesurvey
 Changes
 -------
 
+### Unreleased
+
+* 2026-11-17 - Bugfix: Verify the TLS certificate of the evasys server when fetching LTI content server-side.
+               Please note: The evasys server must present a valid TLS certificate which is trusted by the Moodle server.
+
 ### v4.5-r7
 
 * 2026-11-13 - Security: Prevent potential leak of SOAP and LTI credentials through unauthorized access to the block configuration.
