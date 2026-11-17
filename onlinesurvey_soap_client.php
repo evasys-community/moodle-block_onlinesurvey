@@ -71,6 +71,8 @@ class onlinesurvey_soap_client extends SoapClient {
                 'RETURNTRANSFER' => 1,
                 'FRESH_CONNECT' => true,
                 'TIMEOUT' => $this->timeout,
+                'SSL_VERIFYPEER' => true,
+                'SSL_VERIFYHOST' => 2,
         );
         $ret = $curl->get($wsdl, '', $curloptions);
 
@@ -84,9 +86,9 @@ class onlinesurvey_soap_client extends SoapClient {
                 }
             }
 
-            if (in_array($errornumber, array(CURLE_OPERATION_TIMEDOUT, CURLE_OPERATION_TIMEOUTED))) {
-                throw new Exception("$msgoutput");
-            }
+            // Abort on every curl error (e.g. timeout or failed TLS verification) instead of
+            // processing the curl error string as WSDL or SOAP response.
+            throw new Exception("$msgoutput");
         }
 
         if (!$ret) {
@@ -138,6 +140,8 @@ class onlinesurvey_soap_client extends SoapClient {
             'FRESH_CONNECT' => true,
             'TIMEOUT' => $this->timeout,
             'HTTPHEADER' => $headers,
+            'SSL_VERIFYPEER' => true,
+            'SSL_VERIFYHOST' => 2,
         );
         $ret = $curl->post($location, $request, $curloptions);
 
@@ -151,9 +155,9 @@ class onlinesurvey_soap_client extends SoapClient {
                 }
             }
 
-            if (in_array($errornumber, array(CURLE_OPERATION_TIMEDOUT, CURLE_OPERATION_TIMEOUTED))) {
-                throw new Exception("$msgoutput");
-            }
+            // Abort on every curl error (e.g. timeout or failed TLS verification) instead of
+            // processing the curl error string as WSDL or SOAP response.
+            throw new Exception("$msgoutput");
         }
 
         if (!$ret) {
