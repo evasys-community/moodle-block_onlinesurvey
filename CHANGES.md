@@ -10,6 +10,7 @@ Changes
 * 2026-11-17 - Bugfix: Verify the TLS certificate of the evasys server for SOAP requests and abort on any connection error.
                Please note: The evasys server must present a valid TLS certificate which is trusted by the Moodle server.
 * 2026-11-17 - Bugfix: Only accept the expected evasys cookies on server-side LTI requests and keep them in the Moodle session instead of mirroring them into the browser.
+* 2026-11-17 - Improvement: Remove the unused launch.php, an outdated copy of the LTI launch script of Moodle core which did not require a login.
 
 ### v4.5-r7
 
