@@ -164,9 +164,11 @@ function block_onlinesurvey_get_soap_content($config = null, $moodleusername = '
                             $cnt++;
 
                             $soapcontentstr .= '<li class="survey">';
-                            $soapcontentstr .= "<a id=\"surveylink_" . $cnt . "\" " .
-                                "href=\"$surveyurl" . "{$surveykey->TransactionNumber}\" " .
-                                "target=\"_blank\">$surveykey->CourseName</a>";
+                            $soapcontentstr .= html_writer::link(
+                                $surveyurl . rawurlencode((string)$surveykey->TransactionNumber),
+                                s($surveykey->CourseName),
+                                ['id' => 'surveylink_' . $cnt, 'target' => '_blank']
+                            );
                             $soapcontentstr .= '</li>';
 
                         }
@@ -432,7 +434,7 @@ function block_onlinesurvey_handle_error($err) {
  */
 function block_onlinesurvey_print_exceptions($e) {
     if (get_class($e) == "SoapFault") {
-        $msg = "{$e->faultstring}";
+        $msg = s($e->faultstring);
 
         $context = context_system::instance();
         if (has_capability('block/onlinesurvey:view_debugdetails', $context)) {
@@ -448,7 +450,9 @@ function block_onlinesurvey_print_exceptions($e) {
                     $detail = $detail->return->sDetails;
                 }
 
-                $msg .= "<br>" . $detail;
+                if (is_scalar($detail)) {
+                    $msg .= "<br>" . s($detail);
+                }
             }
         }
     } else {

@@ -49,45 +49,12 @@ if (isset($SESSION->lti_state)) {
 unset($SESSION->lti_message_hint);
 $config = block_onlinesurvey_get_launch_config();
 $return = block_onlinesurvey_lti_post_launch_html_curl($params, $redirecturi, $config, $state);
-$modalzoom = 0;
-if ($config->presentation == BLOCK_ONLINESURVEY_PRESENTATION_BRIEF) {
-    if (isset($SESSION->modalzoom)) {
-        $modalzoom = $SESSION->modalzoom;
-        unset($SESSION->modalzoom);
-    } else {
-        $modalzoom = optional_param('modalZoom', 0, PARAM_INT);
-    }
-    if (!$modalzoom) {
-        $return = block_onlinesurvey_get_summary($return, $config, $modalzoom, $foruserid);
-        $return .= '<link rel="stylesheet" href="' .  $CFG->wwwroot . '/blocks/onlinesurvey/style/block_onlinesurvey_iframe_compact.css">';
-        $return .= '<link rel="stylesheet" href="' . $CFG->wwwroot . '/blocks/onlinesurvey/lib/fonts/font-awesome-4.7.0/css/font-awesome.min.css">';
-    }
-}
-if ($modalzoom || $config->presentation != BLOCK_ONLINESURVEY_PRESENTATION_BRIEF) {
-    $pathinfo = pathinfo($config->lti_url);
-    $base = $pathinfo['dirname'];
-    if (strpos($return, '<head>') !== false) {
-        $return = str_replace('<head>', '<head><base href="' . $base . '/" />', $return);
-    } else {
-        $return = str_replace('<html>', '<html><head><base href="' . $base . '/" /></head>', $return);
-    }
-    if ($modalzoom) {
-        $cssselector = '#block_onlinesurvey_custom-modal_contentframe';
-    } else {
-        $cssselector = '#block_onlinesurvey_contentframe';
-    }
-    $return .= '<script>
-// make iframe height match its content
- var hassurveys = document.querySelectorAll(\'.cell.survey\').length > 0;
-if (hassurveys) {
-    window.parent.parent.document.querySelector(\'body\').classList.add(\'evasys_has_surveys\');
-}
-var content_height = document.documentElement.offsetHeight;
-if (content_height > 0) {
-    var block_onlinesurvey_iframe_height = content_height + 40;
-    window.parent.parent.document.querySelector(\'' . $cssselector . '\').style.height = block_onlinesurvey_iframe_height + \'px\';
-}
-</script>';
-}
+// The evasys response is only used server-side to count the open surveys, it is never output on the Moodle origin.
+// auth.php includes this file only for the brief presentation without zoom. The zoom and the detailed presentation
+// are handled by auth_detailedmode.php, where the browser loads the evasys page directly from the evasys server.
+$return = block_onlinesurvey_get_summary($return, $config, 0, $foruserid);
+$return .= '<link rel="stylesheet" href="' . $CFG->wwwroot . '/blocks/onlinesurvey/style/block_onlinesurvey_iframe_compact.css">';
+$return .= '<link rel="stylesheet" href="' . $CFG->wwwroot .
+    '/blocks/onlinesurvey/lib/fonts/font-awesome-4.7.0/css/font-awesome.min.css">';
 
 echo $return;
