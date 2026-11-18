@@ -17,6 +17,8 @@ Changes
 * 2026-11-18 - Improvement: Remove unused copies of LTI classes of Moodle core which were declared in the namespace of Moodle core.
 * 2026-11-18 - Bugfix: Check the capability to view the block before the LTI login is completed, like Moodle core does for LTI activities.
 * 2026-11-18 - Improvement: Use the LTI access token service and the public keyset of Moodle core instead of copies, so that future fixes of Moodle core apply automatically.
+* 2026-11-18 - Improvement: Create the modals with Modal.create() instead of the core/modal_factory module which is deprecated since Moodle 4.3.
+* 2026-11-18 - Improvement: Require Moodle 4.5, as this release line only supports Moodle 4.5.
 
 ### v4.5-r7
 
