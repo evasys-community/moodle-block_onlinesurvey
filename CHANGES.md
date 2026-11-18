@@ -13,6 +13,7 @@ Changes
 * 2026-11-17 - Improvement: Remove the unused launch.php, an outdated copy of the LTI launch script of Moodle core which did not require a login.
 * 2026-11-18 - Bugfix: Escape the course names, transaction numbers and SOAP error messages received from evasys before displaying them, and remove an unused code path which displayed the evasys LTI page on the Moodle site.
 * 2026-11-18 - Bugfix: Fix the automatic restore of the LTI tool type after it was deleted from the LTI tools page. The restore failed with a database error and left the tool type without its configuration, and the access token endpoint failed with a fatal error.
+* 2026-11-18 - Bugfix: Fix several runtime errors and warnings: an empty SOAP response, the first save of the LTI settings, an empty LTI response in the compact view and an unknown LTI launch id no longer cause errors or warnings, and the cached LTI tool keyset is stored as plugin setting.
 
 ### v4.5-r7
 

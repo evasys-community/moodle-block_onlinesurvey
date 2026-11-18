@@ -1198,7 +1198,8 @@ function block_onlinesurvey_settings_updated($arg)
         block_onlinesurvey_restore_deleted_lti_type($config->typeid);
     }
     block_onlinesurvey_update_lti_type();
-    $clientid = block_onlinesurvey_get_clientid($config->typeid);
+    // Re-read the type id, it is only set above when the LTI type was created on this save.
+    $clientid = block_onlinesurvey_get_clientid(get_config('block_onlinesurvey', 'typeid'));
     set_config('lti_clientid', $clientid, 'block_onlinesurvey');
 }
 
@@ -1375,7 +1376,7 @@ function block_onlinesurvey_update_lti_type()
     block_onlinesurvey_update_lti_type_backup($ltitype->id);
     $config = get_config('block_onlinesurvey');
     $publickeyset = $DB->get_field('lti_types_config', 'value', ['typeid' => $config->typeid, 'name' => 'publickeyset']);
-    set_config('block_onlinesurvey/lti_publickeyset', $publickeyset);
+    set_config('lti_publickeyset', $publickeyset, 'block_onlinesurvey');
 }
 
 function block_onlinesurvey_get_publickeyset()
@@ -1386,7 +1387,7 @@ function block_onlinesurvey_get_publickeyset()
         return $config->lti_publickeyset;
     }
     $publickeyset = $DB->get_field('lti_types_config', 'value', ['typeid' => $config->typeid, 'name' => 'publickeyset']);
-    set_config('block_onlinesurvey/lti_publickeyset', $publickeyset);
+    set_config('lti_publickeyset', $publickeyset, 'block_onlinesurvey');
     return $publickeyset;
 }
 
@@ -1579,6 +1580,7 @@ function block_onlinesurvey_get_summary($html, $config, $modalzoom = 0, $foruser
     global $SESSION;
     list($endpoint, $parameter) = block_onlinesurvey_lti_get_launch_data($config, '', '', $foruserid);
     $lticontentstr = '';
+    $surveycount = 0;
     if (!empty($html)) {
         if (isset($config->lti_regex_learner) && !empty($config->lti_regex_learner)) {
             $re = $config->lti_regex_learner;

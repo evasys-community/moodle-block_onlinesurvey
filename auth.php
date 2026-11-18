@@ -75,6 +75,14 @@ if ($ok && ($responsetype !== 'id_token')) {
 }
 if ($ok) {
     $launchid = $ltimessagehint->launchid;
+    // The launch id must belong to a launch started in this session (e.g. not expired or already used).
+    $ok = isset($SESSION->$launchid);
+    if (!$ok) {
+        $error = 'invalid_request';
+        $desc = 'Unknown launch id';
+    }
+}
+if ($ok) {
     list($messagetype, $foruserid, $titleb64, $textb64) = explode(',', $SESSION->$launchid, 7);
     unset($SESSION->$launchid);
     $config = lti_get_type_type_config($typeid);
