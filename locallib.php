@@ -1226,23 +1226,24 @@ function block_onlinesurvey_restore_deleted_lti_type($typeid) {
     unset($ltitype->originaltypeid);
     $ltitype->id = $typeid;
 
-    try {
-        $DB->import_record('lti_types', $ltitype);
-        $DB->get_manager()->reset_sequence('lti_types');
-    } catch (dml_write_exception $e) {
-        // Another request may have restored it first.
-        if (!$DB->record_exists('lti_types', ['id' => $typeid, 'clientid' => $ltitype->clientid, 'ltiversion' => $ltitype->ltiversion])) {
-            $message = 'block_onlinesurvey: Tried to restore the LTI type with id ' . $typeid
-                . ' from block_onlinesurvey_lti_types to lti_types but failed: ' . $e->getMessage();
-            if (!empty($e->debuginfo)) {
-                $message .= ' Debug info: ' . $e->debuginfo;
+    // The LTI type is restored with its original id on purpose: the type id is the LTI deployment id
+    // (see lti_sign_jwt()) which is registered in evasys, so a new id would break all launches.
+    if (!$DB->record_exists('lti_types', ['id' => $typeid])) {
+        try {
+            $DB->import_record('lti_types', $ltitype);
+        } catch (dml_write_exception $e) {
+            // Another request may have restored it first.
+            if (!$DB->record_exists('lti_types', ['id' => $typeid, 'clientid' => $ltitype->clientid])) {
+                $message = 'block_onlinesurvey: Tried to restore the LTI type with id ' . $typeid
+                    . ' from block_onlinesurvey_lti_types to lti_types but failed: ' . $e->getMessage();
+                if (!empty($e->debuginfo)) {
+                    $message .= ' Debug info: ' . $e->debuginfo;
+                }
+                debugging($message, DEBUG_NORMAL);
+                return false;
             }
-            debugging($message, DEBUG_NORMAL);
-            return false;
         }
     }
-    $newid = $DB->insert_record('lti_types', $record);
-    $DB->execute('UPDATE {lti_types} SET id = ? WHERE id = ?', [$typeid, $newid]);
     $configs = $DB->get_records(
         'block_onlinesurvey_lti_conf',
         ['typeid' => $typeid]
