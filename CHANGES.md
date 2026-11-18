@@ -11,6 +11,7 @@ Changes
                Please note: The evasys server must present a valid TLS certificate which is trusted by the Moodle server.
 * 2026-11-17 - Bugfix: Only accept the expected evasys cookies on server-side LTI requests and keep them in the Moodle session instead of mirroring them into the browser.
 * 2026-11-17 - Improvement: Remove the unused launch.php, an outdated copy of the LTI launch script of Moodle core which did not require a login.
+* 2026-11-18 - Bugfix: Escape the course names, transaction numbers and SOAP error messages received from evasys before displaying them, and remove an unused code path which displayed the evasys LTI page on the Moodle site.
 
 ### v4.5-r7
 
