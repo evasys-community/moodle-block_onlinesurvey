@@ -1,5 +1,5 @@
-define(['jquery', 'core/templates', 'core/modal', 'core/modal_factory', 'core/modal_events'],
-    function($, templates, Modal, ModalFactory, ModalEvents) {
+define(['core/templates', 'core/modal', 'core/notification'],
+    function(templates, Modal, Notification) {
 
     var modalTitle = '';
     var modalZoomSelector = '#block_onlinesurvey_surveys_content';
@@ -15,9 +15,7 @@ define(['jquery', 'core/templates', 'core/modal', 'core/modal_factory', 'core/mo
 
         var originalIframe = modalZoomElem.querySelector('iframe');
 
-        var modalPromise = null;
         var templatePromise = null;
-        modalPromise = ModalFactory.create({type: ModalFactory.types.DEFAULT, large: true, title: modalTitle});
         if (originalIframe !== null) {
             // Open from Moodle page, i.e., onlinesurvey iframe exists.
             templatePromise = templates.render('block_onlinesurvey/modal-iframe', {
@@ -35,12 +33,9 @@ define(['jquery', 'core/templates', 'core/modal', 'core/modal_factory', 'core/mo
             });
         }
 
-        $.when(templatePromise, modalPromise).done(function(source, iframemodal) {
-            iframemodal.setBody(source);
-            iframemodal.getModal().addClass('modal-xl');
-
-            iframemodal.show();
-        });
+        Modal.create({large: true, title: modalTitle, body: templatePromise, show: true})
+            .then(modal => modal.getModal().addClass('modal-xl'))
+            .catch(Notification.exception);
     };
 
     return {
@@ -73,18 +68,9 @@ define(['jquery', 'core/templates', 'core/modal', 'core/modal_factory', 'core/mo
                 // Save data to sessionStorage.
                 sessionStorage.setItem('onlinesurvey_popupinfo', userlogintime);
 
-                var modalPromise = ModalFactory.create(
-                    {
-                        type:ModalFactory.types.DEFAULT,
-                        body: popupinfocontent,
-                        title: popupinfotitle,
-                        large: true
-                    }
-                );
-                $.when(modalPromise).then(function(popupmodal) {
-                    popupmodal.getModal().addClass('modal-xl');
-                    popupmodal.show();
-                });
+                Modal.create({body: popupinfocontent, title: popupinfotitle, large: true, show: true})
+                    .then(modal => modal.getModal().addClass('modal-xl'))
+                    .catch(Notification.exception);
             }
         }
     };
