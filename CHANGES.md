@@ -15,6 +15,8 @@ Changes
 * 2026-11-18 - Bugfix: Fix the automatic restore of the LTI tool type after it was deleted from the LTI tools page. The restore failed with a database error and left the tool type without its configuration, and the access token endpoint failed with a fatal error.
 * 2026-11-18 - Bugfix: Fix several runtime errors and warnings: an empty SOAP response, the first save of the LTI settings, an empty LTI response in the compact view and an unknown LTI launch id no longer cause errors or warnings, and the cached LTI tool keyset is stored as plugin setting.
 * 2026-11-18 - Improvement: Remove unused copies of LTI classes of Moodle core which were declared in the namespace of Moodle core.
+* 2026-11-18 - Bugfix: Check the capability to view the block before the LTI login is completed, like Moodle core does for LTI activities.
+* 2026-11-18 - Improvement: Use the LTI access token service and the public keyset of Moodle core instead of copies, so that future fixes of Moodle core apply automatically.
 
 ### v4.5-r7
 
