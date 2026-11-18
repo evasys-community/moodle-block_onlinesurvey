@@ -127,6 +127,7 @@ class onlinesurvey_soap_client extends SoapClient {
      * @param int $one_way [optional] If one_way is set to 1 this method returns nothing. Use this where a response is not expected.
      * @return string The XML SOAP response.
      */
+    #[\ReturnTypeWillChange]
     public function __doRequest($request, $location, $action, $version, $one_way = null) {
         $headers = array(
             'Content-Type: text/xml;charset=UTF-8',
@@ -161,6 +162,8 @@ class onlinesurvey_soap_client extends SoapClient {
         }
 
         if (!$ret) {
+            // No response body: report the curl error or the HTTP status as SOAP fault.
+            $detail = !empty($curl->error) ? $curl->error : 'HTTP status ' . ($curl->get_info()['http_code'] ?? 0);
             $ret = '<SOAP-ENV:Envelope
                     xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
                         <SOAP-ENV:Body>
@@ -168,7 +171,7 @@ class onlinesurvey_soap_client extends SoapClient {
                                 <faultcode>SOAP-ENV:Server</faultcode>
                                 <faultstring></faultstring>
                                 <faultactor/>
-                                <detail>' . curl_error($ch) . '</detail>
+                                <detail>' . htmlspecialchars($detail, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</detail>
                             </SOAP-ENV:Fault>
                         </SOAP-ENV:Body>
                     </SOAP-ENV:Envelope>';
