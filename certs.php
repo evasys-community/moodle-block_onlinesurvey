@@ -15,25 +15,16 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * This file returns an array of available public keys
+ * LTI 1.3 public keyset (JWKS) of the Moodle platform for the evasys LTI tool.
  *
- * @package    mod_lti
- * @copyright  2019 Stephen Vickers
+ * This URL is registered in evasys as public keyset of the Moodle platform, so it has to stay. It delegates to
+ * mod/lti/certs.php of Moodle core, which returns the same keys.
+ *
+ * @package    block_onlinesurvey
+ * @copyright  2026 Dennis Pfahl <dpfahl@ssystems.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-use block_onlinesurvey\local\ltiopenid\jwks_helper;
 
-define('NO_DEBUG_DISPLAY', true);
-define('NO_MOODLE_COOKIES', true);
-
-require_once(__DIR__ . '/../../config.php');
-require_once(__DIR__ . '/classes/local/ltiopenid/jwks_helper.php');
-
-@header('Content-Type: application/json; charset=utf-8');
-try {
-    $jwks = jwks_helper::get_jwks();
-    $json = json_encode($jwks, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    echo $json;
-} catch(Exception $e) {
-    // nothing here yet
-}
+// The core script includes config.php itself, after defining NO_MOODLE_COOKIES, so config.php must not be included here.
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
+require(__DIR__ . '/../../mod/lti/certs.php');

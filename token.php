@@ -15,103 +15,20 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * This file contains a service for issuing access tokens
+ * LTI 1.3 access token service (OAuth 2 client credentials grant) for the evasys LTI tool.
  *
- * @package    mod_lti
- * @copyright  1999 onwards Martin Dougiamas  {@link http://moodle.com}
+ * This URL is registered in evasys as "Access Token URL", so it has to stay. It delegates to the access token
+ * service of Moodle core (mod/lti/token.php), which works for any LTI type by its client id, including the LTI
+ * type of this plugin. This way security fixes of Moodle core apply automatically.
+ *
+ * Until v4.5-r7 this file was a copy of mod/lti/token.php (identical in Moodle 4.0 to 4.5) with an additional
+ * runtime restore of a deleted LTI type, which was removed as this endpoint is called without authentication.
+ *
+ * @package    block_onlinesurvey
+ * @copyright  2026 Dennis Pfahl <dpfahl@ssystems.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define('NO_DEBUG_DISPLAY', true);
-define('NO_MOODLE_COOKIES', true);
-
-use Firebase\JWT\JWT;
-
-require_once(__DIR__ . '/../../config.php');
-require_once($CFG->dirroot . '/mod/lti/locallib.php');
-
-$response = new \mod_lti\local\ltiservice\response();
-
-$contenttype = isset($_SERVER['CONTENT_TYPE']) ? explode(';', $_SERVER['CONTENT_TYPE'], 2)[0] : '';
-
-$ok = ($_SERVER['REQUEST_METHOD'] === 'POST') && ($contenttype === 'application/x-www-form-urlencoded');
-$error = 'invalid_request';
-
-$clientassertion = optional_param('client_assertion', '', PARAM_TEXT);
-$clientassertiontype = optional_param('client_assertion_type', '', PARAM_TEXT);
-$granttype = optional_param('grant_type', '', PARAM_TEXT);
-$scope = optional_param('scope', '', PARAM_TEXT);
-
-if ($ok) {
-    $ok = !empty($clientassertion) && !empty($clientassertiontype) &&
-          !empty($granttype) && !empty($scope);
-}
-
-if ($ok) {
-    $ok = ($clientassertiontype === 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer') &&
-          ($granttype === 'client_credentials');
-    $error = 'unsupported_grant_type';
-}
-
-if ($ok) {
-    $parts = explode('.', $clientassertion);
-    $ok = (count($parts) === 3);
-    if ($ok) {
-        $payload = JWT::urlsafeB64Decode($parts[1]);
-        $claims = json_decode($payload, true);
-        $ok = !is_null($claims) && !empty($claims['sub']);
-    }
-    $error = 'invalid_request';
-}
-
-if ($ok) {
-    // This endpoint is called without authentication, so it must not write anything. A deleted LTI type of the
-    // plugin is restored by block_onlinesurvey_check_lti_exists() when the block is displayed.
-    $tool = $DB->get_record('lti_types', array('clientid' => $claims['sub']));
-    if ($tool) {
-        try {
-            lti_verify_jwt_signature($tool->id, $claims['sub'], $clientassertion);
-            $ok = true;
-        } catch (Exception $e) {
-            $error = $e->getMessage();
-            $ok = false;
-        }
-    } else {
-        $error = 'invalid_client';
-        $ok = false;
-    }
-}
-
-if ($ok) {
-    $scopes = array();
-    $requestedscopes = explode(' ', $scope);
-    $typeconfig = lti_get_type_config($tool->id);
-    $permittedscopes = lti_get_permitted_service_scopes($tool, $typeconfig);
-    $scopes = array_intersect($requestedscopes, $permittedscopes);
-    $ok = !empty($scopes);
-    $error = 'invalid_scope';
-}
-
-if ($ok) {
-    $token = lti_new_access_token($tool->id, $scopes);
-    $expiry = LTI_ACCESS_TOKEN_LIFE;
-    $permittedscopes = implode(' ', $scopes);
-    $body = <<< EOD
-{
-  "access_token" : "{$token->token}",
-  "token_type" : "Bearer",
-  "expires_in" : {$expiry},
-  "scope" : "{$permittedscopes}"
-}
-EOD;
-} else {
-    $response->set_code(400);
-    $body = <<< EOD
-{
-  "error" : "{$error}"
-}
-EOD;
-}
-$response->set_body($body);
-
-$response->send();
+// The core script includes config.php itself, after defining NO_MOODLE_COOKIES, so config.php must not be included here.
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
+require(__DIR__ . '/../../mod/lti/token.php');

@@ -15,9 +15,22 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * This file responds to a login authentication request
+ * This file responds to a login authentication request (LTI 1.3 OIDC authentication request) of the evasys LTI tool.
  *
- * @package    mod_lti
+ * Derived from mod/lti/auth.php of Moodle core, MOODLE_401_STABLE to MOODLE_405_STABLE (identical in these versions).
+ * It cannot delegate to the core script, as the core script is bound to an LTI activity (course module) or to a
+ * course, while the launch of this block is neither. Intended deviations from the core script:
+ * - The LTI type is the one of this plugin (typeid setting), the launch id in the session contains only the message
+ *   type, the user id and title/text, not course, type and course module.
+ * - Instead of require_login($course, true, $cm) and require_capability('mod/lti:view') on the course module,
+ *   require_login() and the capability block/onlinesurvey:view in the system context are checked.
+ * - The launch data is built by block_onlinesurvey_lti_get_launch_data() in auth_compactmode.php (brief
+ *   presentation, server-side request to evasys) or auth_detailedmode.php (browser posts to evasys), not by
+ *   lti_get_launch_data() / lti_build_content_item_selection_request().
+ * - The lti_message_hint is additionally URL- and HTML-decoded, as it is sent encoded by the plugin.
+ * When updating, compare with mod/lti/auth.php of the supported Moodle versions.
+ *
+ * @package    block_onlinesurvey
  * @copyright  2019 Stephen Vickers
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -123,6 +136,14 @@ if ($ok && !empty($prompt) && ($prompt !== 'none')) {
     $error = 'invalid_request';
     $desc = 'Invalid prompt';
 }
+if ($ok) {
+    // Core's mod/lti/auth.php checks the login and mod/lti:view on the course module here, before the id_token is
+    // issued. The launch of this block is not bound to a course module, so check the block's view capability like
+    // show_surveys.php does.
+    require_login();
+    require_capability('block/onlinesurvey:view', context_system::instance());
+}
+
 $config = get_config('block_onlinesurvey');
 if (isset($SESSION->modalzoom)) {
     $modalzoom = $SESSION->modalzoom;
