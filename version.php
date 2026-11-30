@@ -24,9 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026090801;
+$plugin->version = 2026090802;
 $plugin->component = 'block_onlinesurvey';
-$plugin->release = 'v4.5-r7';
+$plugin->release = 'v4.5-r8';
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 405];
 $plugin->maturity = MATURITY_STABLE;
