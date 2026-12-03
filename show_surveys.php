@@ -42,8 +42,6 @@ try {
         $viewcontext = context_system::instance();
     }
     require_capability('block/onlinesurvey:view', $viewcontext);
-    $action = optional_param('action', '', PARAM_TEXT);
-    $foruserid = optional_param('user', 0, PARAM_INT);
     global $USER, $PAGE;
 
 // Block settings.
@@ -121,11 +119,7 @@ try {
         } else if ($connectiontype == 'LTI' || $connectiontype == LTI_VERSION_1P3) {
             if ($connectiontype === LTI_VERSION_1P3) {
                 if (!isset($SESSION->lti_initiatelogin_status)) {
-                    $msgtype = 'basic-lti-launch-request';
-                    if ($action === 'gradeReport') {
-                        $msgtype = 'LtiSubmissionReviewRequest';
-                    }
-                    echo block_onlinesurvey_lti_initiate_login($config, $msgtype, '', '', $foruserid);
+                    echo block_onlinesurvey_lti_initiate_login($config);
                     exit;
                 } else {
                     unset($SESSION->lti_initiatelogin_status);
