@@ -551,22 +551,13 @@ function block_onlinesurvey_get_lti_content($config = null, $context = null, $co
     if ($config->presentation == BLOCK_ONLINESURVEY_PRESENTATION_BRIEF && !$modalzoom && ($surveycount > 0 || !$config->survey_hide_empty)) {
         $lticontentstr .= block_onlinesurvey_createsummary($surveycount);
     } else {
-        if (empty($context)) {
-            $context = context_system::instance();
-        }
-        if (empty($debuglaunch) || has_capability('block/onlinesurvey:view_debugdetails', $context)) {
+        if (empty($debuglaunch) || has_capability('block/onlinesurvey:view_debugdetails', context_system::instance())) {
             foreach($parameter as &$value) {
                 if (is_object($value) || is_array($value)) {
                     $value = json_encode($value);
                 }
             }
             $lticontentstr .= lti_post_launch_html($parameter, $endpoint, $debuglaunch);
-
-            if ($debuglaunch && has_capability('block/onlinesurvey:view_debugdetails', $context)) {
-                $debuglaunch = false;
-                // $lti_content_str2 = lti_post_launch_html($parameter, $endpoint, $debuglaunch);
-                // echo "$lti_content_str2 <br><br>";
-            }
         } else {
             $lticontentstr = get_string('error_debugmode_missing_capability', 'block_onlinesurvey');
         }
