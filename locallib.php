@@ -1114,7 +1114,7 @@ function block_onlinesurvey_lti_initiate_login($config, $messagetype = 'basic-lt
         "\" name=\"ltiInitiateLoginForm\" id=\"ltiInitiateLoginForm\" method=\"post\" " .
         "encType=\"application/x-www-form-urlencoded\">\n";
     $modalzoom = optional_param('modalZoom', 0, PARAM_INT);
-    $SESSION->modalzoom = $modalzoom;
+    $SESSION->block_onlinesurvey_modalzoom = $modalzoom;
     foreach ($params as $key => $value) {
         if (!is_string($key)) {
             continue; // Skip non-string keys - shouldn't happen, but if it does, it's not a valid key
@@ -1166,7 +1166,10 @@ function block_onlinesurvey_lti_build_login_request($config, $messagetype, $foru
     $endpoint = $config->lti_url;
 
     $launchid = "ltilaunch_$messagetype" . rand();
-    $SESSION->$launchid =
+    if (empty($SESSION->block_onlinesurvey_launches) || !is_array($SESSION->block_onlinesurvey_launches)) {
+        $SESSION->block_onlinesurvey_launches = [];
+    }
+    $SESSION->block_onlinesurvey_launches[$launchid] =
         "{$messagetype},{$foruserid}," . base64_encode($title) . ',' . base64_encode($text);
 
 

@@ -28,6 +28,8 @@
  *   presentation, server-side request to evasys) or auth_detailedmode.php (browser posts to evasys), not by
  *   lti_get_launch_data() / lti_build_content_item_selection_request().
  * - The lti_message_hint is additionally URL- and HTML-decoded, as it is sent encoded by the plugin.
+ * - The launch data is kept in $SESSION->block_onlinesurvey_launches, not in a session property named after the
+ *   launch id.
  * When updating, compare with mod/lti/auth.php of the supported Moodle versions.
  *
  * @package    block_onlinesurvey
@@ -89,15 +91,15 @@ if ($ok && ($responsetype !== 'id_token')) {
 if ($ok) {
     $launchid = $ltimessagehint->launchid;
     // The launch id must belong to a launch started in this session (e.g. not expired or already used).
-    $ok = isset($SESSION->$launchid);
+    $ok = is_string($launchid) && isset($SESSION->block_onlinesurvey_launches[$launchid]);
     if (!$ok) {
         $error = 'invalid_request';
         $desc = 'Unknown launch id';
     }
 }
 if ($ok) {
-    list($messagetype, $foruserid, $titleb64, $textb64) = explode(',', $SESSION->$launchid, 7);
-    unset($SESSION->$launchid);
+    list($messagetype, $foruserid, $titleb64, $textb64) = explode(',', $SESSION->block_onlinesurvey_launches[$launchid], 7);
+    unset($SESSION->block_onlinesurvey_launches[$launchid]);
     $config = lti_get_type_type_config($typeid);
     $ok = ($clientid === $config->lti_clientid);
     if (!$ok) {
@@ -145,9 +147,9 @@ if ($ok) {
 }
 
 $config = get_config('block_onlinesurvey');
-if (isset($SESSION->modalzoom)) {
-    $modalzoom = $SESSION->modalzoom;
-    unset($SESSION->modalzoom);
+if (isset($SESSION->block_onlinesurvey_modalzoom)) {
+    $modalzoom = $SESSION->block_onlinesurvey_modalzoom;
+    unset($SESSION->block_onlinesurvey_modalzoom);
 } else {
     $modalzoom = optional_param('modalZoom', 0, PARAM_INT);
 }
