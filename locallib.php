@@ -1695,13 +1695,9 @@ function block_onlinesurvey_store_remote_cookies($headers) {
  */
 function block_onlinesurvey_remove_outdated_cookies($currentState) {
     global $SESSION;
-    foreach($_COOKIE as $key => $value) {
-        if (strpos($key, 'lti1p3_') !== false && $key !== 'lti1p3_' . $currentState) {
-            $_COOKIE[$key] = '';
-            setcookie($key, '', -3600, '/');
-        }
-        if (strpos($key, 'LEGACY_lti1p3_') !== false && $key !== 'LEGACY_lti1p3_' . $currentState) {
-            $_COOKIE[$key] = '';
+    foreach (array_keys($_COOKIE) as $key) {
+        $current = in_array($key, ['lti1p3_' . $currentState, 'LEGACY_lti1p3_' . $currentState], true);
+        if (!$current && preg_match('/^(LEGACY_)?lti1p3_[A-Za-z0-9_-]+$/', $key)) {
             setcookie($key, '', -3600, '/');
         }
     }
@@ -1709,7 +1705,6 @@ function block_onlinesurvey_remove_outdated_cookies($currentState) {
     // server-side now, so remove the browser copies.
     foreach (['evasys_session_cookie', 'state'] as $key) {
         if (isset($_COOKIE[$key])) {
-            unset($_COOKIE[$key]);
             setcookie($key, '', -3600, '/');
         }
     }
