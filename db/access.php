@@ -57,6 +57,7 @@ $capabilities = array(
 
     'block/onlinesurvey:view_debugdetails' => array(
         'captype'      => 'read',
+        'riskbitmask'  => RISK_CONFIG,
         'contextlevel' => CONTEXT_BLOCK,
         'archetypes' => array(
             'manager' => CAP_ALLOW
