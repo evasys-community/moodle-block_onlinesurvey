@@ -11,6 +11,7 @@ Changes
 * 2026-12-03 - Improvement: Flag the capability block/onlinesurvey:view_debugdetails with the configuration risk, as it shows details of the evasys connection.
 * 2026-12-03 - Improvement: Validate the settings for the evasys SOAP server, the evasys online survey path and the LTI provider URL as URLs when they are saved.
 * 2026-12-03 - Improvement: Use language strings for the remaining hardcoded error and warning messages of the SOAP connection.
+* 2026-12-03 - Bugfix: Prevent the direct call of auth_compactmode.php and auth_detailedmode.php, which are only included by auth.php and showed PHP warnings with server paths when called directly.
 
 ### v4.5-r8
 

@@ -15,12 +15,16 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * This file responds to a login authentication request
+ * Responds to the LTI 1.3 login authentication request in the compact view: the Moodle server posts the launch to
+ * evasys and outputs the summary. Included by auth.php.
  *
- * @package    mod_lti
+ * @package    block_onlinesurvey
  * @copyright  2019 Stephen Vickers
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+defined('MOODLE_INTERNAL') || die();
+
 global $ok, $state, $DB, $CFG, $courseid, $id, $nonce, $messagetype, $foruserid, $typeid, $titleb64, $textb64, $error, $SESSION, $redirecturi;
 
 if (isset($state)) {
