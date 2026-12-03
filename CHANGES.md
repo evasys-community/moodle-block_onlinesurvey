@@ -17,6 +17,7 @@ Changes
 * 2026-12-03 - Bugfix: Check the capability to view the LTI debug details in the system context like the other debug checks, instead of the context given in the request.
 * 2026-12-03 - Bugfix: Check the capability to view the block in the context of the block instance, so that overrides and prohibitions on block, course or category level apply. The survey list now receives the block instance instead of a context id from the request.
 * 2026-12-03 - Bugfix: Remove the unused request parameters user and action from the survey list, which allowed any user to start an LTI 1.3 launch for another user.
+* 2026-12-03 - Bugfix: Declare all user data which is sent to evasys in the privacy metadata, independent of the configured connection type.
 
 ### v4.5-r8
 

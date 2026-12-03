@@ -232,9 +232,17 @@ $string['error_wsdl_namespace'] = 'WSDL namespace parse error<br />';
 /* Privacy.
 /*************************/
 
-$string['privacy:metadata:block_onlinesurvey'] = 'The evasys block plugin does not store any personal data, but does transmit user data from Moodle to the connected evasys instance.';
-$string['privacy:metadata:block_onlinesurvey:email'] = 'The user\'s email sent to evasys to check for existing surveys.';
-$string['privacy:metadata:block_onlinesurvey:username'] = 'The user\'s username value sent to evasys to check for existing surveys.';
+$string['privacy:metadata:block_onlinesurvey'] = 'The evasys block plugin does not store any personal data in the Moodle database. It transmits user data from Moodle to the connected evasys instance to show the user\'s surveys. With the SOAP connection only the email address or the username is sent. The evasys session cookie and the list of the user\'s open surveys are kept temporarily in the user\'s Moodle session.';
+$string['privacy:metadata:block_onlinesurvey:course'] = 'The ID, short name, full name and ID number of the course on whose page the block is shown (LTI only).';
+$string['privacy:metadata:block_onlinesurvey:email'] = 'The user\'s email address (LTI, and SOAP if the email address is used as user identifier).';
+$string['privacy:metadata:block_onlinesurvey:firstname'] = 'The user\'s first name (LTI 1.3 only).';
+$string['privacy:metadata:block_onlinesurvey:fullname'] = 'The user\'s full name (LTI 1.3 only).';
+$string['privacy:metadata:block_onlinesurvey:idnumber'] = 'The user\'s ID number (LTI only).';
+$string['privacy:metadata:block_onlinesurvey:lang'] = 'The language of the user\'s Moodle session (LTI only).';
+$string['privacy:metadata:block_onlinesurvey:lastname'] = 'The user\'s last name (LTI 1.3 only).';
+$string['privacy:metadata:block_onlinesurvey:roles'] = 'Whether the user is a learner or an instructor in Moodle (LTI only).';
+$string['privacy:metadata:block_onlinesurvey:userid'] = 'The user\'s ID in Moodle (LTI only).';
+$string['privacy:metadata:block_onlinesurvey:username'] = 'The user\'s username (LTI 1.3, and LTI 1.1 or SOAP if the username is used as user identifier).';
 
 
 /*************************/

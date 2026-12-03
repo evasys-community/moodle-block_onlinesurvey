@@ -52,39 +52,12 @@ class provider implements
      * @return  collection A listing of user data stored through this system.
      */
     public static function get_metadata(collection $collection) : collection {
-        // Get plugin config.
-        $config = get_config('block_onlinesurvey');
-
-        // If the plugin is using SOAP as connection to evasys.
-        if ($config->connectiontype == 'SOAP') {
-            $url = $config->survey_server;
-
-            // If the plugin is using LTI as connection to evasys.
-        } else if ($config->connectiontype == 'LTI') {
-            $url = $config->lti_url;
-
-            // This should not happen, but can happen if the plugin is not correctly configured.
-        } else {
-            $url = 'evasys';
+        $fields = ['userid', 'idnumber', 'username', 'email', 'firstname', 'lastname', 'fullname', 'roles', 'lang', 'course'];
+        $privacyfields = [];
+        foreach ($fields as $field) {
+            $privacyfields[$field] = 'privacy:metadata:block_onlinesurvey:' . $field;
         }
-
-        // If the plugin is configured to use the username as useridentifier for evasys.
-        if ($config->useridentifier == 'username') {
-            $useridentifier = 'username';
-
-            // If the plugin is configured to use the email as useridentifier for evasys (which is the default).
-        } else {
-            $useridentifier = 'email';
-        }
-
-        // Add link to evasys to collection.
-        $collection->add_external_location_link(
-            $url,
-            [
-                $useridentifier => 'privacy:metadata:block_onlinesurvey:'.$useridentifier
-            ],
-            'privacy:metadata:block_onlinesurvey'
-        );
+        $collection->add_external_location_link('evasys', $privacyfields, 'privacy:metadata:block_onlinesurvey');
 
         return $collection;
     }
