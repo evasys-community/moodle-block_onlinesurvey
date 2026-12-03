@@ -383,7 +383,7 @@ function block_onlinesurvey_get_surveys($soapconfigobj) {
                 $soapheader = new SoapHeader($soapconfigobj->wsdlnamespace, 'Header', $header);
                 $client->__setSoapHeaders($soapheader);
             } else {
-                $retval->error = block_onlinesurvey_handle_error("SOAP client configuration error");
+                $retval->error = block_onlinesurvey_handle_error(get_string('error_soap_client_config', 'block_onlinesurvey'));
                 return $retval;
             }
 

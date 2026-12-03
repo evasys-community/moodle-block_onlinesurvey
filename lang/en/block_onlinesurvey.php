@@ -214,6 +214,7 @@ $string['error_lti_password_missing'] = 'LTI Consumer key missing';
 $string['error_lti_settings_error'] = 'LTI settings error';
 $string['error_lti_url_missing'] = 'URL for LTI provider missing';
 $string['error_occured'] = '<b>An error has occured:</b><br />{$a}<br />';
+$string['error_soap_client_config'] = 'SOAP client configuration error';
 $string['error_soap_settings_error'] = 'SOAP settings error';
 $string['error_survey_curl_timeout_msg'] = 'The surveys could not be queried.';
 $string['error_survey_login_missing'] = 'Path for online surveys missing';
@@ -222,6 +223,8 @@ $string['error_survey_server_missing'] = 'URL for evasys server missing';
 $string['error_survey_user_missing'] = 'SOAP user missing';
 $string['error_userid_not_found'] = 'User ID not found';
 $string['error_warning_message'] = '<b>Warning:</b><br />{$a}<br />';
+$string['error_wsdl_endpoint'] = 'WSDL endpoint setting might not be correct. URL: {$a->url}, Endpoint address: {$a->endpoint}.';
+$string['error_wsdl_fetch'] = 'The WSDL could not be fetched.';
 $string['error_wsdl_namespace'] = 'WSDL namespace parse error<br />';
 
 
