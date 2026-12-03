@@ -92,7 +92,7 @@ class onlinesurvey_soap_client extends SoapClient {
         }
 
         if (!$ret) {
-            throw new Exception('ERROR: Could not fetch WSDL');
+            throw new Exception(get_string('error_wsdl_fetch', 'block_onlinesurvey'));
         }
 
         $url = parse_url($wsdl);
@@ -108,9 +108,8 @@ class onlinesurvey_soap_client extends SoapClient {
 
         if ($urlserveraddress != $wsdlserveraddress AND $debug) {
             $this->haswarning = true;
-            $this->warnmessage = "WSDL endpoint setting might not be correct.
-                    URL: $urlserveraddress,
-                    Endpoint address: $wsdlserveraddress.";
+            $this->warnmessage = get_string('error_wsdl_endpoint', 'block_onlinesurvey',
+                (object)['url' => $urlserveraddress, 'endpoint' => $wsdlserveraddress]);
         }
 
         $base64 = base64_encode($ret);

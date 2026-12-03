@@ -119,7 +119,7 @@ class block_onlinesurvey extends block_base {
                         $this->isconfigured = true;
                     } else {
                         $this->isconfigured = false;
-                        $this->error = "WSDL namespace parse error";
+                        $this->error = get_string('error_wsdl_namespace', 'block_onlinesurvey');
                     }
                 } else if ($this->connectiontype == 'LTI' || $this->connectiontype == LTI_VERSION_1P3) {
                     // Quick check of some LTI settings.
