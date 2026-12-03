@@ -16,6 +16,7 @@ Changes
 * 2026-12-03 - Bugfix: Only remove outdated LTI state cookies whose name starts with the LTI prefix instead of every cookie which contains it, and read the POST data of the LTI login request with the Moodle API.
 * 2026-12-03 - Bugfix: Check the capability to view the LTI debug details in the system context like the other debug checks, instead of the context given in the request.
 * 2026-12-03 - Bugfix: Check the capability to view the block in the context of the block instance, so that overrides and prohibitions on block, course or category level apply. The survey list now receives the block instance instead of a context id from the request.
+* 2026-12-03 - Bugfix: Remove the unused request parameters user and action from the survey list, which allowed any user to start an LTI 1.3 launch for another user.
 
 ### v4.5-r8
 
