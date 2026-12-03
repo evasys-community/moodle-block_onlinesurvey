@@ -50,7 +50,6 @@ if (isset($SESSION->lti_state)) {
     // The evasys LTI cookies are kept server-side only, see block_onlinesurvey_store_remote_cookies().
     block_onlinesurvey_remove_outdated_cookies($SESSION->lti_state);
 }
-unset($SESSION->lti_message_hint);
 $config = block_onlinesurvey_get_launch_config();
 $return = block_onlinesurvey_lti_post_launch_html_curl($params, $redirecturi, $config, $state);
 // The evasys response is only used server-side to count the open surveys, it is never output on the Moodle origin.
