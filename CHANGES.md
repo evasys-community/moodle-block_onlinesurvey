@@ -7,6 +7,7 @@ Changes
 ### Unreleased
 
 * 2026-12-03 - Bugfix: Show the LTI survey list in the detailed view in a 450px high iFrame, as LTI 1.3 did before v4.5-r6, instead of heights depending on the number of surveys which cut off the current evasys survey list, and remove the empty space below the iFrame in the detailed view.
+* 2026-12-03 - Bugfix: Encode the configured LTI 1.3 initiate login URL before it is written into the login form and ignore values which are not valid URLs.
 
 ### v4.5-r8
 

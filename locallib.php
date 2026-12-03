@@ -1109,8 +1109,8 @@ function block_onlinesurvey_lti_initiate_login($config, $messagetype = 'basic-lt
 {
     global $SESSION;
     $params = block_onlinesurvey_lti_build_login_request($config, $messagetype, $foruserid, $title, $text);
-    $endpoint = $config->lti_initiatelogin;
-    $r = "<form action=\"" . $endpoint .
+    $endpoint = clean_param($config->lti_initiatelogin, PARAM_URL);
+    $r = "<form action=\"" . s($endpoint) .
         "\" name=\"ltiInitiateLoginForm\" id=\"ltiInitiateLoginForm\" method=\"post\" " .
         "encType=\"application/x-www-form-urlencoded\">\n";
     $modalzoom = optional_param('modalZoom', 0, PARAM_INT);
