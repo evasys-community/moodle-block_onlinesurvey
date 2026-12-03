@@ -15,6 +15,7 @@ Changes
 * 2026-12-03 - Bugfix: Keep the LTI 1.3 launch data and the zoom flag in session keys of the plugin and only accept launch ids of launches started in the session, instead of reading and deleting any session key named in the login request.
 * 2026-12-03 - Bugfix: Only remove outdated LTI state cookies whose name starts with the LTI prefix instead of every cookie which contains it, and read the POST data of the LTI login request with the Moodle API.
 * 2026-12-03 - Bugfix: Check the capability to view the LTI debug details in the system context like the other debug checks, instead of the context given in the request.
+* 2026-12-03 - Bugfix: Check the capability to view the block in the context of the block instance, so that overrides and prohibitions on block, course or category level apply. The survey list now receives the block instance instead of a context id from the request.
 
 ### v4.5-r8
 

@@ -171,8 +171,7 @@ class block_onlinesurvey extends block_base {
         // Block settings.
         $config = get_config("block_onlinesurvey");
 
-        $context = context_system::instance();
-        if (! has_capability('block/onlinesurvey:view', $context)) {
+        if (!has_capability('block/onlinesurvey:view', $this->context)) {
             $this->content = null;
             return $this->content;
         }
@@ -191,9 +190,8 @@ class block_onlinesurvey extends block_base {
             $data = [];
             $data['showspinner'] = $config->show_spinner;
 
-            $context = $this->page->context;
             $course = $this->page->course;
-            $urlparams = 'ctxid='.$context->id.'&cid='.$course->id;
+            $urlparams = 'bid=' . $this->instance->id . '&cid=' . $course->id;
             $url = $CFG->wwwroot.'/blocks/onlinesurvey/show_surveys.php?'.$urlparams;
 
             if ($config->connectiontype == 'LTI' || $config->connectiontype == LTI_VERSION_1P3) {
