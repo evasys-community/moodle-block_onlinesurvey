@@ -227,7 +227,7 @@ if ($ADMIN->fulltree) {
                     get_string('setting_survey_server', 'block_onlinesurvey', null, true),
                     get_string('setting_survey_server_desc', 'block_onlinesurvey', null, true),
                     '',
-                    PARAM_RAW,
+                    PARAM_URL,
                     80
             )
     );
@@ -240,7 +240,7 @@ if ($ADMIN->fulltree) {
                     get_string('setting_survey_login', 'block_onlinesurvey', null, true),
                     get_string('setting_survey_login_desc', 'block_onlinesurvey', null, true),
                     '',
-                    PARAM_RAW,
+                    PARAM_URL,
                     80
             )
     );
@@ -300,7 +300,7 @@ if ($ADMIN->fulltree) {
                     get_string('setting_survey_lti_url', 'block_onlinesurvey', null, true),
                     get_string('setting_survey_lti_url_desc', 'block_onlinesurvey', null, true),
                     '',
-                    PARAM_RAW,
+                    PARAM_URL,
                     80
             )
     );
