@@ -31,8 +31,17 @@ if (isset($SESSION->lti_state)) {
 }
 require_login();
 try {
-    $systemcontext = context_system::instance();
-    require_capability('block/onlinesurvey:view', $systemcontext);
+    $blockid = optional_param('bid', 0, PARAM_INT);
+    if ($blockid) {
+        $viewcontext = context_block::instance($blockid);
+        $coursecontext = $viewcontext->get_course_context(false);
+        if ($coursecontext && $coursecontext->instanceid != SITEID) {
+            require_login($coursecontext->instanceid, false);
+        }
+    } else {
+        $viewcontext = context_system::instance();
+    }
+    require_capability('block/onlinesurvey:view', $viewcontext);
     $action = optional_param('action', '', PARAM_TEXT);
     $foruserid = optional_param('user', 0, PARAM_INT);
     global $USER, $PAGE;
@@ -52,13 +61,8 @@ try {
         if ($moodleuserid = $USER->id) {
             $moodleusername = $USER->username;
             $moodleemail = $USER->email;
-            $context = null;
+            $context = $viewcontext;
             $course = null;
-
-            $contextid = optional_param('ctxid', 2, PARAM_INT);
-            if (!empty($contextid)) {
-                $context = context::instance_by_id($contextid);
-            }
 
             $modalzoom = optional_param('modalZoom', 0, PARAM_INT);
 
